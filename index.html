@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Galaxy - Phone Cleaner</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b1026;color:#fff;text-align:center;padding:20px}
+h1{font-size:32px;margin:10px 0}
+p{color:#cbd5e1;font-size:15px;line-height:1.6}
+.card{background:#fff;color:#111;border-radius:16px;padding:20px;max-width:440px;margin:20px auto;text-align:left}
+.circle{width:200px;height:200px;border-radius:50%;border:12px solid #22c55e;margin:10px auto;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.circle b{font-size:38px}
+button{border:none;background:none;color:#0b57d0;font-size:17px;font-weight:bold;padding:10px;cursor:pointer;text-decoration:underline}
+.list{text-align:left;font-size:13px;margin-top:10px;max-height:300px;overflow:auto}
+.item{border-bottom:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<img src="logo.png" width="120" style="border-radius:20px">
+<h1>Clean Galaxy</h1>
+<p>Clean Your Phone Like Galaxy - Fast, Safe, Free</p>
+<div class="card">
+<div class="circle"><b id="pct">0%</b><span id="junk">0 MB Junk</span></div>
+<p id="status" style="text-align:center">Select a folder to scan real files</p>
+<center>
+<button onclick="document.getElementById('pick').click()">Select Phone Storage</button><br>
+<button onclick="showFiles()">See</button><br>
+<button onclick="cleanJunk()">Clean Junk</button><br>
+<button onclick="findDup()">Find Duplicates</button>
+</center>
+<input type="file" id="pick" webkitdirectory directory multiple style="display:none">
+<p id="phone" style="margin-top:12px">Phone: 0 GB Full<br>Phone: 0 GB Free</p>
+<p id="sd">SD Card not found</p>
+<div id="list" class="list"></div>
+</div>
+<p>Download Clean Galaxy APK Soon - apk-galaxy.github.io</p>
+<script>
+let files=[];
+document.getElementById('pick').addEventListener('change',function(){
+files=Array.from(this.files).map(f=>({name:f.name,path:f.webkitRelativePath,size:f.size,file:f}));
+update();
+});
+function fmt(b){ if(b>=1024*1024*1024) return (b/(1024*1024*1024)).toFixed(2)+" GB"; return (b/(1024*1024)).toFixed(2)+" MB"; }
+function isJunk(n){ n=n.toLowerCase(); return n.endsWith('.tmp')||n.endsWith('.log')||n.endsWith('.cache')||n.endsWith('.bak')||n.includes('cache'); }
+function update(){
+let total=files.reduce((a,b)=>a+b.size,0);
+let junk=files.filter(f=>isJunk(f.name)).reduce((a,b)=>a+b.size,0);
+let pct= total>0 ? Math.round(junk/total*100):0;
+document.getElementById('pct').innerText=pct+"%";
+document.getElementById('junk').innerText=fmt(junk)+" Junk";
+document.getElementById('phone').innerHTML="Phone: "+fmt(total)+" Full<br>Phone: "+fmt(total)+" Scanned";
+if(pct>=85){ document.getElementById('status').innerText="Please clean your phone cache"; }
+else if(pct>=50){ document.getElementById('status').innerText="Junk is increasing"; }
+else{ document.getElementById('status').innerText="Phone is OK"; }
+}
+function showFiles(){
+let s=[...files].sort((a,b)=>b.size-a.size);
+document.getElementById('list').innerHTML=s.slice(0,100).map(f=>`<div class="item"><span>${f.name}</span><b>${fmt(f.size)}</b></div>`).join('')||"No files. Select folder first.";
+}
+function cleanJunk(){
+let j=files.filter(f=>isJunk(f.name));
+alert("Found "+j.length+" junk files. Delete them from Files app for safety.");
+showFiles();
+}
+function findDup(){
+let m={}; files.forEach(f=>{ let k=f.name+"-"+f.size; if(!m[k]) m[k]=[]; m[k].push(f); });
+let d=Object.values(m).filter(a=>a.length>1);
+document.getElementById('list').innerHTML=d.length? d.map(g=>`<div class="item"><span>${g[0].name} x ${g.length}</span><b>${fmt(g[0].size)}</b></div>`).join('') : "No duplicates found.";
+}
+</script>
+</body>
+</html>
